@@ -236,8 +236,8 @@ table:not(.vals) td:last-child,table:not(.vals) th:last-child{text-align:right;f
 <div class="flegend"><span class="l1"><i class="m">ϕ</i><sub><i class="m">e</i></sub> (deg)</span><span class="l2"><i class="m">ϕ</i><sub><span class="acc"><i class="m">e</i></span></sub> (deg/s)</span><span class="l3"><i class="m">α</i><i class="m">ϕ</i><sub><i class="m">e</i></sub></span></div></figure>
 <figure><figcaption><span>Lemma 1 &nbsp; <i class="m">ϕ</i><sub><i class="m">r</i></sub></span></figcaption><div class="fplot"><canvas id="c_phir"></canvas></div>
 <div class="flegend"><span class="l2"><i class="m">ϕ</i><sub><i class="m">r</i></sub></span><span class="l3"><span class="acc"><i class="m">ϕ</i></span><sub><i class="m">e</i></sub> + <i class="m">α</i><i class="m">ϕ</i><sub><i class="m">e</i></sub></span><span class="l4"><i class="m">ϕ</i><sub><span class="acc"><i class="m">e</i></span></sub> − <i class="m">α</i><i class="m">ϕ</i><sub><i class="m">e</i></sub></span></div></figure>
-<figure><figcaption><span>C1 torque (N⋅m)</span><button id="zoomTau" type="button" aria-pressed="false" aria-controls="c_tau">Zoom C1</button></figcaption><div class="fplot"><canvas id="c_tau" aria-label="Torque limit and the C1 threshold"></canvas></div>
-<div class="flegend"><span id="tauLimit" class="l5"><i class="m">ϕ</i><sub><i class="m">τ</i></sub></span><span class="l2">C1 threshold</span><output id="tauRange"></output></div></figure>
+<figure><figcaption><span>C1 margin (N⋅m)</span></figcaption><div class="fplot"><canvas id="c_tau" aria-label="C1 feasibility margin in newton metres"></canvas></div>
+<div class="flegend"><span class="l2"><i class="m">ϕ</i><sub><i class="m">τ</i></sub> − required torque</span></div></figure>
 </div>
 <div class="fcards">
 <div class="fcard"><h3><i class="m">ϕ</i><sub><i class="m">e</i></sub> <small>(deg)</small></h3><label class="frow"><span>start</span><input type="range" id="r_e0" min="0.1" max="30" step="0.1"><input type="number" id="n_e0" min="0.1" max="30" step="0.1"></label><label class="frow"><span>end</span><input type="range" id="r_einf" min="0.1" max="30" step="0.1"><input type="number" id="n_einf" min="0.1" max="30" step="0.1"></label><label class="frow"><span><i class="m">κ</i></span><input type="range" id="r_ek" min="0.01" max="2" step="0.01"><input type="number" id="n_ek" min="0.01" max="2" step="0.01"></label><label class="frow"><span><i class="m">ν</i></span><input type="range" id="r_enu" min="0.2" max="3" step="0.05"><input type="number" id="n_enu" min="0.2" max="3" step="0.05"></label></div>
@@ -395,9 +395,6 @@ function analyse(P,ts=TS){const o=evalAt(P,ts),L=limit(P);
  const ratio=new Float64Array(o.t.length);for(let i=0;i<ratio.length;i++)ratio[i]=o.ped[i]/o.pe[i];
  return {o,L,ratio:worst(o,ratio,L,L.ratio),pr:worst(o,o.pr,L,L.pr),mar:worst(o,o.mar,L,L.mar)}}
 const at=x=>isFinite(x)?' at '+nf(x,x<10?2:1)+' s':' (limiting bound)';
-let zoomTau=false;
-const zoomButton=$f('zoomTau');
-zoomButton.onclick=()=>{zoomTau=!zoomTau;render()};
 function render(){
  const P=read(),R=analyse(P);
  const valid=['e','d','t'].every(k=>P[k][0]>0&&P[k][1]>0&&P[k][2]>0&&P[k][3]>0)&&P.alpha>0&&P.th>0&&P.km1>0&&P.km2>0;
@@ -415,15 +412,7 @@ function render(){
  const ae=Array.from(S.pe,x=>x*P.alpha);
  draw('c_env',[{y:S.pe,c:'#233548'},{y:S.ped,c:'#1556b6'},{y:ae,c:'#7b8590',d:[5,4]}],fail(i=>ae[i]>=S.ped[i]),true);
  draw('c_phir',[{y:S.A,c:'#7b8590',d:[5,4]},{y:S.B,c:'#c54232',d:[5,4]},{y:S.pr,c:'#1556b6'}],fail(i=>!(S.pr[i]>0)),true,true);
- const required={y:S.need,c:'#1556b6'},limitLine={y:S.pt,c:'#233548',d:[6,4]};
- const vals=S.need.filter(Number.isFinite);
- const lo=Math.min(...vals),hi=Math.max(...vals);
- zoomButton.setAttribute('aria-pressed',String(zoomTau));
- zoomButton.textContent=zoomTau?'Compare':'Zoom C1';
- $f('tauLimit').hidden=zoomTau;
- $f('tauRange').textContent=zoomTau&&vals.length?nf(lo,3)+'–'+nf(hi,3)+' N⋅m':'';
- $f('c_tau').setAttribute('aria-label',zoomTau?'C1 threshold in newton metres, enlarged scale':'Torque limit and C1 threshold in newton metres');
- draw('c_tau',zoomTau?[required]:[limitLine,required],fail(i=>!(S.mar[i]>0)),false);
+ draw('c_tau',[{y:S.mar,c:'#1556b6'}],fail(i=>!(S.mar[i]>0)),true,true);
 }
 const last={};
 function draw(id,series,shade,zero,zline){last[id]=[series,shade,zero,zline];paint(id)}
@@ -456,7 +445,7 @@ function setAll(P){for(const k of 'edt')SUF.forEach((s,i)=>{$f('n_'+k+s).value=P
 for(const inp of document.querySelectorAll('#feas input[type=range]')){const num=$f(inp.id.replace('r_','n_'));
  inp.addEventListener('input',()=>{num.value=inp.value;clr();render()});num.addEventListener('input',()=>{if(num.value!=='')inp.value=num.value;clr();render()})}
 for(const k in ADV)$f('n_'+k).addEventListener('input',()=>{clr();render()});
-$f('f_reset').onclick=()=>{zoomTau=false;setAll(PAPER);for(const k in ADV)$f('n_'+k).value=ADV[k];$f('f_bestmsg').textContent='';render()};
+$f('f_reset').onclick=()=>{setAll(PAPER);for(const k in ADV)$f('n_'+k).value=ADV[k];$f('f_bestmsg').textContent='';render()};
 $f('f_best').onclick=()=>{const P=read(),coarse=new Float64Array(801);for(let i=0;i<=800;i++)coarse[i]=T*(i/800)**2;
  const ub=analyse(P,coarse).ratio[0];let best=null;
  for(let j=1;j<300;j++){P.alpha=ub*j/300;const R=analyse(P,coarse);const sc=R.pr[0];if(best===null||sc>best[1])best=[P.alpha,sc]}
