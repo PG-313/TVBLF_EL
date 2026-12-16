@@ -412,11 +412,11 @@ function render(){
  const ae=Array.from(S.pe,x=>x*P.alpha);
  draw('c_env',[{y:S.pe,c:'#233548'},{y:S.ped,c:'#1556b6'},{y:ae,c:'#7b8590',d:[5,4]}],fail(i=>ae[i]>=S.ped[i]),true);
  draw('c_phir',[{y:S.A,c:'#7b8590',d:[5,4]},{y:S.B,c:'#c54232',d:[5,4]},{y:S.pr,c:'#1556b6'}],fail(i=>!(S.pr[i]>0)),true,true);
- draw('c_tau',[{y:S.mar,c:'#1556b6',fill:true}],fail(i=>!(S.mar[i]>0)),true,true);
+ draw('c_tau',[{y:S.mar,c:'#1556b6',fill:true}],fail(i=>!(S.mar[i]>0)),true,true,8);
 }
 const last={};
-function draw(id,series,shade,zero,zline){last[id]=[series,shade,zero,zline];paint(id)}
-function paint(id){const cv=$f(id),[series,shade,zero,zline]=last[id]||[];if(!series)return;
+function draw(id,series,shade,zero,zline,ymax){last[id]=[series,shade,zero,zline,ymax];paint(id)}
+function paint(id){const cv=$f(id),[series,shade,zero,zline,ymax]=last[id]||[];if(!series)return;
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const k=Math.min(devicePixelRatio||1,2.5);cv.width=w*k;cv.height=h*k;const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);
  let lo=zero?0:Infinity,hi=-Infinity;for(const s of series)for(const y of s.y)if(isFinite(y)){if(y<lo)lo=y;if(y>hi)hi=y}
  if(!Number.isFinite(hi)||!Number.isFinite(lo)){lo=0;hi=1}
@@ -424,8 +424,8 @@ function paint(id){const cv=$f(id),[series,shade,zero,zline]=last[id]||[];if(!se
  const span=hi-lo;
  if(!zero)lo-=span*.025;
  if(lo<0&&zero)lo-=span*.03;
- hi+=span*.04;
- const raw=(hi-lo)/4,mag=10**Math.floor(Math.log10(raw)),stp=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw)||mag*10;
+ hi+=span*.04;if(ymax!=null&&hi<ymax)hi=ymax;
+ const raw=ymax!=null?ymax/4:(hi-lo)/4,mag=10**Math.floor(Math.log10(raw)),stp=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw)||mag*10;
  lo=Math.floor(lo/stp)*stp;hi=Math.ceil(hi/stp)*stp;
  let digits=0;while(digits<6&&Math.abs(stp-Number(stp.toFixed(digits)))>stp*1e-6)digits++;
  const l=digits>2?49:37,r=w-15,top=9,bt=h-22,X=t=>l+(r-l)*t/100,Y=y=>bt-(bt-top)*(y-lo)/(hi-lo);
