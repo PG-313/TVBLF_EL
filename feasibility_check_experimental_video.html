@@ -236,8 +236,8 @@ table:not(.vals) td:last-child,table:not(.vals) th:last-child{text-align:right;f
 <div class="flegend"><span class="l1"><i class="m">ϕ</i><sub><i class="m">e</i></sub> (deg)</span><span class="l2"><i class="m">ϕ</i><sub><span class="acc"><i class="m">e</i></span></sub> (deg/s)</span><span class="l3"><i class="m">α</i><i class="m">ϕ</i><sub><i class="m">e</i></sub></span></div></figure>
 <figure><figcaption><span>Lemma 1 &nbsp; <i class="m">ϕ</i><sub><i class="m">r</i></sub></span></figcaption><div class="fplot"><canvas id="c_phir"></canvas></div>
 <div class="flegend"><span class="l2"><i class="m">ϕ</i><sub><i class="m">r</i></sub></span><span class="l3"><span class="acc"><i class="m">ϕ</i></span><sub><i class="m">e</i></sub> + <i class="m">α</i><i class="m">ϕ</i><sub><i class="m">e</i></sub></span><span class="l4"><i class="m">ϕ</i><sub><span class="acc"><i class="m">e</i></span></sub> − <i class="m">α</i><i class="m">ϕ</i><sub><i class="m">e</i></sub></span></div></figure>
-<figure><figcaption><span>C1 margin (N⋅m)</span></figcaption><div class="fplot"><canvas id="c_tau" aria-label="C1 feasibility margin in newton metres"></canvas></div>
-<div class="flegend"><span class="l2"><i class="m">ϕ</i><sub><i class="m">τ</i></sub> − required torque</span></div></figure>
+<figure><figcaption><span>Feasibility margin (C1) <small>(N⋅m)</small></span></figcaption><div class="fplot"><canvas id="c_tau" aria-label="C1 feasibility margin in newton metres"></canvas></div>
+</figure>
 </div>
 <div class="fcards">
 <div class="fcard"><h3><i class="m">ϕ</i><sub><i class="m">e</i></sub> <small>(deg)</small></h3><label class="frow"><span>start</span><input type="range" id="r_e0" min="0.1" max="30" step="0.1"><input type="number" id="n_e0" min="0.1" max="30" step="0.1"></label><label class="frow"><span>end</span><input type="range" id="r_einf" min="0.1" max="30" step="0.1"><input type="number" id="n_einf" min="0.1" max="30" step="0.1"></label><label class="frow"><span><i class="m">κ</i></span><input type="range" id="r_ek" min="0.01" max="2" step="0.01"><input type="number" id="n_ek" min="0.01" max="2" step="0.01"></label><label class="frow"><span><i class="m">ν</i></span><input type="range" id="r_enu" min="0.2" max="3" step="0.05"><input type="number" id="n_enu" min="0.2" max="3" step="0.05"></label></div>
@@ -412,7 +412,7 @@ function render(){
  const ae=Array.from(S.pe,x=>x*P.alpha);
  draw('c_env',[{y:S.pe,c:'#233548'},{y:S.ped,c:'#1556b6'},{y:ae,c:'#7b8590',d:[5,4]}],fail(i=>ae[i]>=S.ped[i]),true);
  draw('c_phir',[{y:S.A,c:'#7b8590',d:[5,4]},{y:S.B,c:'#c54232',d:[5,4]},{y:S.pr,c:'#1556b6'}],fail(i=>!(S.pr[i]>0)),true,true);
- draw('c_tau',[{y:S.mar,c:'#1556b6'}],fail(i=>!(S.mar[i]>0)),true,true);
+ draw('c_tau',[{y:S.mar,c:'#1556b6',fill:true}],fail(i=>!(S.mar[i]>0)),true,true);
 }
 const last={};
 function draw(id,series,shade,zero,zline){last[id]=[series,shade,zero,zline];paint(id)}
@@ -436,7 +436,7 @@ function paint(id){const cv=$f(id),[series,shade,zero,zline]=last[id]||[];if(!se
  c.textAlign='center';c.textBaseline='top';for(const t of [0,25,50,75,100]){c.beginPath();c.moveTo(X(t),bt);c.lineTo(X(t),bt+3);c.stroke();c.fillText(String(t),X(t),bt+5)}
  c.save();c.beginPath();c.rect(l,top-1,r-l,bt-top+2);c.clip();
  if(zline&&lo<0){c.strokeStyle='#c54232';c.setLineDash([]);c.lineWidth=.8;c.beginPath();c.moveTo(l,Y(0));c.lineTo(r,Y(0));c.stroke()}
- for(const s of series){c.strokeStyle=s.c;c.setLineDash(s.d||[]);c.lineWidth=1.7;c.beginPath();let pen=false;
+ for(const s of series){if(s.fill){const y0=Y(0),pth=new Path2D();let st=null,en=null;for(let i=0;i<TD.length;i++){const y=s.y[i];if(!isFinite(y))continue;const px=X(TD[i]),py=Y(Math.max(Math.min(y,hi),lo));if(st===null){st=px;pth.moveTo(px,y0)}pth.lineTo(px,py);en=px}if(st!==null){pth.lineTo(en,y0);pth.closePath();c.save();c.beginPath();c.rect(l,top-1,r-l,y0-top+1);c.clip();c.fillStyle='rgba(21,86,182,.16)';c.fill(pth);c.restore();c.save();c.beginPath();c.rect(l,y0,r-l,bt-y0+1);c.clip();c.fillStyle='rgba(197,66,50,.28)';c.fill(pth);c.restore()}}c.strokeStyle=s.c;c.setLineDash(s.d||[]);c.lineWidth=1.7;c.beginPath();let pen=false;
   for(let i=0;i<TD.length;i++){let y=s.y[i];if(!isFinite(y)){pen=false;continue}y=Math.max(Math.min(y,hi+(hi-lo)),lo-(hi-lo));const px=X(TD[i]),py=Y(y);pen?c.lineTo(px,py):c.moveTo(px,py);pen=true}c.stroke()}
  c.restore()}
 // wire up inputs
