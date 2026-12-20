@@ -197,24 +197,6 @@ html{scroll-behavior:smooth}
 .flegend>.l6:before{border-top-color:#2a8a3a}
 #sim .fplot{height:clamp(110px,16dvh,190px)}
 @media(max-width:900px){.mgrid,.simgrid{grid-template-columns:minmax(0,1fr)}}
-#sim .simgrid{grid-template-columns:minmax(0,54fr) minmax(0,46fr);align-items:center}
-#heli{aspect-ratio:1.78;border-color:#d9e1e9;box-sizing:content-box;width:calc(100% - 2px)}
-#heli:active{cursor:grabbing}
-#rigPlayer{min-width:0}
-.rigTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
-.rigTools button{padding:4px 10px;min-height:29px;font-size:14px}
-#rigHint{color:#516273;font-size:14px;flex:1;text-align:center}
-#expandRig{margin-left:auto}
-#rigViews button[aria-pressed=true],#s_play{background:#164f9e;color:white}
-#s_play:hover{background:#103c7e}
-#rigPlayer .simbar{justify-content:space-between;gap:5px}
-#rigPlayer.large{position:fixed;z-index:2000;inset:0;background:#fafbfd;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow:auto}
-#rigPlayer.large>*{width:min(100%,(100dvh - 142px)*1.78)}
-#rigPlayer.large #heli{flex-shrink:0}
-html.rigLarge{overflow:hidden}
-@media(max-width:1000px){#sim .simgrid{grid-template-columns:1fr}}
-@media(max-width:600px){#rigHint{display:none}#rigPlayer .simbar button{padding:5px 8px;font-size:14px;min-width:36px}#rigPlayer .simbar{justify-content:center}#heli{aspect-ratio:1.58}}
-@media(max-height:480px){#rigPlayer.large .rigTools,#rigPlayer.large .simbar{width:100%;margin:4px auto}#rigPlayer.large #heli{width:min(100%,(100dvh - 112px)*1.78);aspect-ratio:1.78}#rigPlayer.large button{padding:3px 7px;min-height:25px;font-size:13px}}
 </style>
 <header id="topnav" class="topnav">
 <a href="#feasibility" class="ttl" style="text-decoration:none">Adaptive Tracking Control of EL Systems with Time-Varying Constraints<br><small style="font-weight:400;color:var(--mute)">Poulomee Ghosh and Shubhendu Bhasin</small></a>
@@ -249,7 +231,7 @@ html.rigLarge{overflow:hidden}
 </section></section>
 <section id="simulation" class="sec"><h2>Simulation</h2>
 <section id="sim" class="card" aria-label="Simulation">
-<div class="simgrid"><div id="rigPlayer"><div class="rigTools" title="Rotor speed is illustrative. Pitch and yaw follow the simulation."><div class="speeds" id="rigViews" role="group" aria-label="Camera view"><button data-cam="0" aria-pressed="true">3D</button><button data-cam="1" aria-pressed="false">Side</button><button data-cam="2" aria-pressed="false">Top</button></div><span id="rigHint"></span><button id="expandRig" aria-pressed="false">Expand</button></div><canvas id="heli" aria-label="Simulated helicopter with a dashed reference axis. Rotor speed is illustrative."></canvas><div class="simbar"><button type="button" id="s_play">▶ Play</button><button type="button" id="s_restart" title="Back to the start">↺ Restart</button><button type="button" id="s_skip">Skip to end</button><div class="speeds" role="group" aria-label="Simulation speed"><button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="5" aria-pressed="false">5×</button><button type="button" data-sp="20" aria-pressed="false">20×</button></div><button type="button" id="s_sound" aria-pressed="false">Sound off</button></div></div>
+<div class="simgrid"><div><canvas id="heli" aria-label="Animated helicopter; the dashed line is the reference"></canvas><div class="simbar"><button type="button" id="s_play">▶ Play</button><button type="button" id="s_restart" title="Back to the start">↺ Restart</button><button type="button" id="s_skip">Skip to end</button><div class="speeds" role="group" aria-label="Simulation speed"><button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="5" aria-pressed="false">5×</button><button type="button" data-sp="20" aria-pressed="false">20×</button></div></div></div>
 <div class="simside"><div id="s_status" class="verdict" role="status" aria-live="polite"></div><div class="fcard"><h3>Disturbance <small>(0.5 s push)</small></h3><label class="frow wide"><span>size</span><input type="range" id="s_mag" min="0" max="1.5" step="0.01" value="0.2"><output id="s_magv">0.20 N⋅m</output></label><div class="pushes"><button type="button" data-push="1,0">Pitch +</button><button type="button" data-push="-1,0">Pitch −</button><button type="button" data-push="0,1">Yaw +</button><button type="button" data-push="0,-1">Yaw −</button></div></div><div class="fcard"><h3>Payload</h3><label class="frow wide"><span>mass change</span><input type="range" id="s_dm" min="-0.4" max="0.6" step="0.005" value="0"><output id="s_dmv">+0.000 kg</output></label><p id="s_theta" hidden></p></div></div></div>
 <div class="flegend simlegend"><span class="l2">Simulated</span><span class="l4">Reference</span><span class="l5">Bound</span><span class="l6">Auxiliary input ∥<i class="m">τ</i><sub><i class="m">a</i></sub>∥</span></div>
 <div class="fcharts" id="s_charts"><figure><figcaption><span>Pitch angle <i class="m">ϑ</i> <small>(deg)</small></span></figcaption><div class="fplot"><canvas id="s_q1"></canvas></div></figure><figure><figcaption><span>Yaw angle <i class="m">ψ</i> <small>(deg)</small></span></figcaption><div class="fplot"><canvas id="s_q2"></canvas></div></figure><figure><figcaption><span>Position error ∥<i class="m">e</i>∥ <small>(deg)</small></span></figcaption><div class="fplot"><canvas id="s_e"></canvas></div></figure><figure><figcaption><span>Pitch rate <small>(deg/s)</small></span></figcaption><div class="fplot"><canvas id="s_v1"></canvas></div></figure><figure><figcaption><span>Yaw rate <small>(deg/s)</small></span></figcaption><div class="fplot"><canvas id="s_v2"></canvas></div></figure><figure><figcaption><span>Velocity error ∥<span class="acc "><i class="m">e</i></span>∥ <small>(deg/s)</small></span></figcaption><div class="fplot"><canvas id="s_ed"></canvas></div></figure><figure><figcaption><span>Filtered error ∥<i class="m">r</i>∥ <small>(deg/s)</small></span></figcaption><div class="fplot"><canvas id="s_r"></canvas></div></figure><figure><figcaption><span>Control input ∥<i class="m">τ</i>∥ <small>(N⋅m)</small></span></figcaption><div class="fplot"><canvas id="s_tau"></canvas></div></figure><figure><figcaption><span>Control input, first 10 ms <small>(time in ms)</small></span></figcaption><div class="fplot"><canvas id="s_zoom"></canvas></div></figure></div></section></section>
@@ -4232,7 +4214,7 @@ function paint(id){const cv=$f(id),[series,shade,zero,zline,ymax,xs]=last[id]||[
  c.restore()}
 // ---- live closed-loop simulation ----
 const DT=.01,NS=10000,RD=Math.PI/180;
-let SP=null,SS=null,SF=false,SOK=false,sim=null,mode='fast',playing=false,speed=1,pulse=null,dm=0,dcert=NaN,lastNow=0,lastPlot=0,dirty=false,blade=0,spinLv=0,drag=null,audio=null;
+let SP=null,SS=null,SF=false,SOK=false,sim=null,mode='fast',playing=false,speed=1,pulse=null,dm=0,dcert=NaN,lastNow=0,lastPlot=0,dirty=false,blade=0,spinLv=0,drag=null;
 const dist=[0,0];
 function makeSim(P){
  const D=RD,a=P.alpha,K1=P.K1,K2=P.K2,g=P.gamma,th=P.th,km1=P.km1,Jp=P.Jp,Jy=P.Jy,Bp=P.Bp,By=P.By;
@@ -4321,103 +4303,6 @@ function plotSim(){
  if(st.viol){box.className='verdict bad';box.innerHTML='Constraint violated: '+name[st.viol[1]]+' at '+nf(st.viol[0],st.viol[0]<1?4:2)+' s<small>'+sat+dtx+cert+'</small>';return}
  box.className='verdict ok';box.innerHTML='All envelopes satisfied '+when+'<small>'+sat+dtx+cert+'</small>'}
 // ---- helicopter drawing (side view of the laboratory rig) ----
-// Keep the dense traces off the GPU used for the animated 3D view.
-for(const chart of document.querySelectorAll('#s_charts canvas'))chart.getContext('2d',{willReadFrequently:true});
-let renderRig,renderKey='',targetView=0,camAz=-.397,camEl=.244,camZoom=.948,camStart=null;
-const glCanvas=document.createElement('canvas'),views=[[-.397,.244,.948],[0,0,.965],[0,Math.PI/2-.00001,1.035]];
-const viewButtons=[...document.querySelectorAll('[data-cam]')];
-function fallback(){renderRig=null;$f('rigViews').hidden=true;renderKey=''}
-try{renderRig=window.helicopterScene(glCanvas)}catch(err){fallback()}
-glCanvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();fallback()});
-glCanvas.addEventListener('webglcontextrestored',()=>{try{renderRig=window.helicopterScene(glCanvas);$f('rigViews').hidden=false;renderKey=''}catch(err){fallback()}});
-function switchView(id){
- targetView=id;camStart=[performance.now(),camAz,camEl,camZoom];
- viewButtons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.cam===id)))}
-viewButtons.forEach(b=>b.onclick=()=>switchView(+b.dataset.cam));
-function expandRig(){
- const on=$f('rigPlayer').classList.toggle('large');
- document.documentElement.classList.toggle('rigLarge',on);
- $f('expandRig').setAttribute('aria-pressed',String(on));
- $f('expandRig').textContent=on?'Close':'Expand';
- if(!on)$f('expandRig').focus({preventScroll:true})}
-$f('expandRig').onclick=expandRig;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$f('rigPlayer').classList.contains('large'))expandRig()});
-function drawHeli(cv,pitch,yaw,opt){
- if(!renderRig)return flatHeli(cv,pitch,yaw,opt);
- const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
- const k=Math.min(2.5,Math.max(1.4,devicePixelRatio||1),2200/w);
- const W=Math.round(w*k),H=Math.round(h*k);
- if(camStart){const u=Math.min(1,Math.max(0,(performance.now()-camStart[0])/780)),s=u*u*(3-2*u);
- [camAz,camEl,camZoom]=views[targetView].map((x,i)=>camStart[i+1]+s*(x-camStart[i+1]));
- if(u===1)camStart=null}
- const t=opt.t,ref=opt.ref,dist=opt.dist;
- const key=[W,H,pitch,yaw,t,blade,camAz,camEl,camZoom,opt.tip,dist?.[0],dist?.[1],ref?.[0]].join('|');
- if(key===renderKey)return;
- if(!camStart&&mode==='fast'&&sim&&!sim.done&&renderKey&&performance.now()-(cv._paintTime||0)<550)return;
- cv._paintTime=performance.now();
- renderKey=key;
- if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
- const c=cv.getContext('2d'),U=Math.min(w/620,h/368),size=Math.max(10,13*U),pad=Math.max(9,18*U);
- const blue='#104eac',red='#b44433',ink='#192f4a',mute='#49617b',tau=2*Math.PI;
- let project;
- const tilt=Math.abs(Math.sin(pitch)),fit=1-.16*Math.min(1,Math.max(0,(tilt-.65)/.3))*(1-Math.sin(camEl)**4);
- const frameZoom=camZoom*fit;
- try{project=renderRig(W,H,pitch,yaw,blade,camAz,camEl,frameZoom,spinLv)}catch(err){fallback();return flatHeli(cv,pitch,yaw,opt)}
- const point=(x,y,z)=>{const [i,j]=project(x,y,z);return [i*w/W,j*h/H]};
- c.setTransform(W/w,0,0,H/h,0,0);
- const bg=c.createRadialGradient(w*.52,h*.43,0,w*.51,h*.49,w*.68);
- bg.addColorStop(0,'#ffffff');bg.addColorStop(.5,'#f7fafd');bg.addColorStop(1,'#e6edf5');c.fillStyle=bg;c.fillRect(0,0,w,h);
- function line(a,b,clr,lw=1,dash=[]){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=clr;c.lineWidth=lw;c.setLineDash(dash);c.stroke();c.setLineDash([])}
- function circle([x,y],r,clr,lw=1,fill){c.beginPath();c.arc(x,y,r,0,tau);if(fill){c.fillStyle=fill;c.fill()}c.strokeStyle=clr;c.lineWidth=lw;c.stroke()}
- function txt(s,x,y,col=ink,sz=size,weight=500,align='left'){
- c.textAlign=align;c.textBaseline='middle';c.font=weight+' '+sz+'px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';c.fillStyle=col;c.fillText(s,x,y)}
- const ctr=[w/2,h/2],r=h*.426;
- for(let i=0;i<120;i++){const a=tau*i/120,rad=r-(i%5?3:8)*U;
- const xy=rr=>[ctr[0]+rr*Math.cos(a),ctr[1]+rr*Math.sin(a)];line(xy(rad),xy(r),i%5?'#dae4ed':'#bdcedf',Math.max(.65,U))}
- line([w*.07,h/2],[w*.93,h/2],'#cedce9',U,[4*U,5*U]);
- const axis=(q,p,l)=>point(l*Math.cos(q)*Math.cos(p),-l*Math.sin(q),-l*Math.cos(q)*Math.sin(p));
- if(ref){
- const alpha=1-Math.min(1,Math.abs(camAz)*3+Math.abs(Math.sin(2*camEl)));
- if(alpha>.01){
- const a=axis(pitch,yaw,1),b=axis(...ref,1),angle=xy=>Math.atan2(xy[1]-ctr[1],xy[0]-ctr[0]);
- const pt=(q,R)=>[ctr[0]+R*Math.cos(q),ctr[1]+R*Math.sin(q)];
- const arc=angle(a);c.save();c.globalAlpha=alpha;
- c.beginPath();c.arc(...ctr,r,Math.min(0,arc),Math.max(0,arc));c.strokeStyle=blue;c.lineWidth=2*U;c.stroke();
- circle(pt(arc,r),3*U,blue,1.2*U,'white');
- line(pt(angle(b),r-7*U),pt(angle(b),r+7*U),red,2*U);
- c.restore()}
- const ends=[axis(...ref,-1.66),axis(...ref,1.66)];
- line(...ends,'#ca594b',1.65*U,[6*U,5*U]);
- for(let a of ends)circle(a,3.1*U,red,1.5*U,'#fff')}
- c.drawImage(glCanvas,0,0,w,h);
- if(ref){
- const span=Math.max(1,Math.min(w/520,h/300));
- const angle=v=>nf(Math.abs(v)<.005?0:v,2)+'°';
- const y=pad+size*.52;
- txt('Pitch',pad,y,mute,size,600);
- txt('Yaw',pad,y+1.56*size,mute,size,600);
- for(let i=0;i<2;i++){
- const v=i?yaw:pitch,ty=y+1.56*size*i;
- txt(angle(v/RD),pad+size*7.45,ty,blue,size*1.14,650,'right');
- txt(angle(ref[i]/RD),pad+size*12.05,ty,red,size,500,'right')}
- const ly=y+3.27*size;
- line([pad,ly],[pad+size*1.39,ly],blue,2*span);
- txt('Simulated',pad+1.82*size,ly,mute,size*.91);
- line([pad+6.8*size,ly],[pad+8.23*size,ly],red,1.6*span,[4*span,3*span]);
- txt('Reference',pad+8.65*size,ly,mute,size*.91);
- const err=Math.hypot(pitch-ref[0],yaw-ref[1])/RD;
- txt(nf(t,2)+' s',w-pad,h-pad-size*2.1,ink,size*1.63,600,'right');
- txt('Position error  '+angle(err),w-pad,h-pad-size*.33,mute,size,500,'right');
- c.fillStyle='#d8e3f0';c.fillRect(0,h-3*U,w,3*U);c.fillStyle=blue;c.fillRect(0,h-3*U,w*Math.min(1,t/100),3*U);
- }else txt('Simulation unavailable',w-pad,h-pad,mute,size,600,'right');
- if(dist&&(dist[0]||dist[1])){
- const m=Math.hypot(...dist),x=dist[1]/m,y=-dist[0]/m,co='#d47210';
- const from=axis(pitch,yaw,-.94),end=[from[0]+x*53*U,from[1]+y*53*U];
- line(from,end,'white',6*U);line(from,end,co,3.3*U);
- for(let f of [-1,1])line(end,[end[0]+(-x*10+f*y*7)*U,end[1]+(-y*10-f*x*7)*U],co,3.3*U);
- txt('Push  '+nf(m,2)+' N·m',w-pad,h-pad-4.1*size,'#9f4900',size,600,'right')}
-}
-
 function flatHeli(cv,pitch,yaw,opt){
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const k=Math.min(devicePixelRatio||1,2.5);
  if(cv.width!==Math.round(w*k)||cv.height!==Math.round(h*k)){cv.width=Math.round(w*k);cv.height=Math.round(h*k)}
@@ -4470,13 +4355,31 @@ function flatHeli(cv,pitch,yaw,opt){
  if(opt&&opt.tip){c.textAlign='right';c.textBaseline='bottom';c.fillText(opt.tip,w-10,h-7)}
  if(opt&&opt.dist&&(opt.dist[0]||opt.dist[1])){const cy=Math.cos(yaw),u=-.76,v=-.17,n=[px+(u*Math.cos(pitch)-v*Math.sin(pitch))*L*cy,py+(u*Math.sin(pitch)+v*Math.cos(pitch))*L],m=Math.hypot(opt.dist[0],opt.dist[1]),A=34+30*Math.min(1,m),ux=opt.dist[1]/m,uy=-opt.dist[0]/m,e=[n[0]+ux*A,n[1]+uy*A];
   c.strokeStyle=c.fillStyle='#d97706';c.lineWidth=3;c.beginPath();c.moveTo(n[0],n[1]);c.lineTo(e[0],e[1]);c.stroke();c.beginPath();c.moveTo(e[0]+ux*9,e[1]+uy*9);c.lineTo(e[0]-uy*6,e[1]+ux*6);c.lineTo(e[0]+uy*6,e[1]-ux*6);c.closePath();c.fill()}}
-// ---- sound ----
-function soundOn(){if(audio)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC(),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;g.gain.value=0;lp.connect(g);g.connect(ctx.destination);
- const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g2=ctx.createGain();o1.type='sawtooth';o2.type='sawtooth';g2.gain.value=.45;o1.connect(lp);o2.connect(g2);g2.connect(lp);o1.start();o2.start();audio={ctx,g,o1,o2}}
-function soundTick(){if(!audio)return;const on=$f('s_sound').getAttribute('aria-pressed')==='true'&&sim&&mode==='live'&&playing&&!sim.done,now=audio.ctx.currentTime;
- audio.g.gain.setTargetAtTime(on?.07:0,now,.05);if(on){audio.o1.frequency.setTargetAtTime(58+17*Math.abs(sim.sig[9]),now,.04);audio.o2.frequency.setTargetAtTime(121+160*Math.abs(sim.sig[10])+9*Math.abs(sim.sig[9]),now,.04)}}
+// ---- 3D helicopter ----
+let renderRig=null,rigKey='';const glCanvas=document.createElement('canvas');
+function rigOff(){renderRig=null;rigKey=''}
+try{renderRig=window.helicopterScene(glCanvas)}catch(err){rigOff()}
+glCanvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();rigOff()});
+glCanvas.addEventListener('webglcontextrestored',()=>{try{renderRig=window.helicopterScene(glCanvas);rigKey=''}catch(err){rigOff()}});
+function drawHeli(cv,pitch,yaw,opt){
+ if(!renderRig)return flatHeli(cv,pitch,yaw,opt);
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ const k=Math.min(2.5,Math.max(1.4,devicePixelRatio||1)),W=Math.round(w*k),H=Math.round(h*k),ref=opt.ref,ds=opt.dist;
+ const key=[W,H,pitch,yaw,blade,spinLv,(opt.hud||[]).join(),opt.tip,ds&&ds[0],ds&&ds[1],ref&&ref[0]].join('|');
+ if(key===rigKey)return;rigKey=key;
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ let project;try{project=renderRig(W,H,pitch,yaw,blade,-.397,.244,.948,spinLv)}catch(err){rigOff();return flatHeli(cv,pitch,yaw,opt)}
+ const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,w,h);c.lineCap='round';
+ const axis=(q,p,l)=>{const v=project(l*Math.cos(q)*Math.cos(p),-l*Math.sin(q),-l*Math.cos(q)*Math.sin(p));return [v[0]/k,v[1]/k]};
+ if(ref){const a=axis(ref[0],ref[1],-1.66),b=axis(ref[0],ref[1],1.66);c.setLineDash([6,5]);c.strokeStyle='#c54232';c.lineWidth=1.6;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([])}
+ c.drawImage(glCanvas,0,0,w,h);
+ c.font='13px KaTeX_Main, serif';c.fillStyle='#4d667a';c.textBaseline='top';c.textAlign='left';
+ if(opt.hud){let y=8;for(const l of opt.hud){c.fillText(l,10,y);y+=17}}
+ if(opt.tip){c.textAlign='right';c.textBaseline='bottom';c.fillText(opt.tip,w-10,h-7)}
+ if(ds&&(ds[0]||ds[1])){const n=axis(pitch,yaw,-.94),m=Math.hypot(ds[0],ds[1]),A=34+30*Math.min(1,m),ux=ds[1]/m,uy=-ds[0]/m,e=[n[0]+ux*A,n[1]+uy*A];
+  c.strokeStyle=c.fillStyle='#d97706';c.lineWidth=3;c.beginPath();c.moveTo(n[0],n[1]);c.lineTo(e[0],e[1]);c.stroke();c.beginPath();c.moveTo(e[0]+ux*9,e[1]+uy*9);c.lineTo(e[0]-uy*6,e[1]+ux*6);c.lineTo(e[0]+uy*6,e[1]-ux*6);c.closePath();c.fill()}}
 // ---- controls ----
-function buttons(){$f('s_play').textContent=mode==='live'&&playing?'Ⅱ Pause':sim&&sim.done?'↻ Replay':'▶︎ Play';for(const b of document.querySelectorAll('[data-sp]'))b.setAttribute('aria-pressed',String(+b.dataset.sp===speed))}
+function buttons(){$f('s_play').textContent=mode==='live'&&playing?'Ⅱ Pause':'▶ Play';for(const b of document.querySelectorAll('[data-sp]'))b.setAttribute('aria-pressed',String(+b.dataset.sp===speed))}
 function thetaLabel(){if(!SP)return;const m=SP.m+dm,nrm=Math.hypot(SP.Jp,SP.Jy,m*SP.l*SP.l,m*9.81*SP.l,SP.Bp,SP.By),ok=nrm<SP.th;
  $f('s_dmv').textContent=(dm>=0?'+':'−')+Math.abs(dm).toFixed(3)+' kg';$f('s_theta').innerHTML='∥<i class="m">θ</i>∥ = '+nf(nrm,3)+(ok?' &lt; ':' &gt; ')+'<span class="bar"><i class="m">θ</i></span> = '+nf(SP.th,2)+(ok?'':' — outside the certificate')}
 function live(){mode='live';resetSim();playing=true;buttons()}
@@ -4484,7 +4387,6 @@ $f('s_play').onclick=()=>{if(!SOK)return;if(mode!=='live'||!sim||sim.done)live()
 $f('s_restart').onclick=()=>{mode='live';playing=false;resetSim();buttons()};
 $f('s_skip').onclick=()=>{mode='fast';playing=false;buttons()};
 for(const b of document.querySelectorAll('[data-sp]'))b.onclick=()=>{speed=+b.dataset.sp;buttons()};
-$f('s_sound').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent=on?'Sound on':'Sound off';if(on){soundOn();if(audio)audio.ctx.resume()}};
 $f('s_mag').oninput=()=>{$f('s_magv').textContent=(+$f('s_mag').value).toFixed(2)+' N⋅m'};
 for(const b of document.querySelectorAll('[data-push]'))b.onclick=()=>{if(!SOK)return;if(mode!=='live'||!sim||sim.done)live();else if(!playing){playing=true;buttons()}
  const [p,y]=b.dataset.push.split(',').map(Number),mag=+$f('s_mag').value;dist[0]=p*mag;dist[1]=y*mag;pulse=sim.t+.5};
@@ -4493,22 +4395,19 @@ $f('s_dm').oninput=()=>{dm=+$f('s_dm').value;if(mode==='live'&&sim&&!sim.done&&s
  cv.addEventListener('pointerdown',e=>{if(!sim||mode!=='live')return;drag={x:e.clientX,y:e.clientY,q1:SP.q1,q2:SP.q2,set:!playing&&sim.i<=1};cv.setPointerCapture(e.pointerId);e.preventDefault()});
  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(drag.set){$f('n_q1').value=(Math.max(-60,Math.min(0,drag.q1-dy*.08))).toFixed(1);$f('n_q2').value=(Math.max(-30,Math.min(30,drag.q2+dx*.08))).toFixed(1);$f('n_q1').dispatchEvent(new Event('input'))}
-  else if(playing){const mag=+$f('s_mag').value,cl=v=>Math.max(-1,Math.min(1,v));dist[0]=cl(-dy/70)*mag;dist[1]=cl(dx/70)*mag;pulse=null}});
+  else if(playing){const mag=+$f('s_mag').value,cl=v=>Math.max(-1,Math.min(1,v));const gn=Math.min(1,Math.hypot(dx,dy)/70)/(Math.hypot(dx,dy)||1);dist[0]=-dy*gn*mag;dist[1]=dx*gn*mag;pulse=null}});
  const end=()=>{if(drag&&!drag.set){dist[0]=dist[1]=0}drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 function frame(now){
  const dtw=Math.min(.1,(now-lastNow)/1000)||0;lastNow=now;
  if(sim&&!sim.done){
-  if(mode==='fast'){const t0=performance.now();while(!sim.done&&performance.now()-t0<24)sim.advance(400);if(sim.done)buttons();dirty=true}
+  if(mode==='fast'){const t0=performance.now();while(!sim.done&&performance.now()-t0<11)sim.advance(400);dirty=true}
   else if(playing){sim.advanceTime(dtw*speed);if(pulse!==null&&sim.t>=pulse){pulse=null;if(!drag)dist[0]=dist[1]=0}spinLv+=(1-spinLv)*Math.min(1,dtw/.9);blade+=dtw*(5+75*spinLv);dirty=true;if(sim.done){playing=false;buttons()}}}
  const cv=$f('heli');
- if(sim){const atStart=mode==='live'&&!playing&&sim.i<=1,t=atStart?0:sim.t;
-  const hint=atStart?'Drag to set the initial angles':mode==='live'&&playing?'Drag the helicopter to push':sim.done?'':mode==='fast'?'Computing trajectory…':'';
-  if($f('rigHint').textContent!==hint)$f('rigHint').textContent=hint;
-  drawHeli(cv,atStart?sim.o.q1[0]*RD:sim.x[0],atStart?sim.o.q2[0]*RD:sim.x[1],{t,ref:[(-34+2*Math.sin(.5*t))*RD,0],dist,hud:['t = '+nf(t,1)+' s','pitch '+nf(sim.x[0]/RD,1)+'°,  yaw '+nf(sim.x[1]/RD,1)+'°'],
+ if(sim){const t=sim.t,atStart=mode==='live'&&!playing&&sim.i<=1;
+  drawHeli(cv,sim.x[0],sim.x[1],{ref:[(-34+2*Math.sin(.5*t))*RD,0],dist,hud:['t = '+nf(t,1)+' s','pitch '+nf(sim.x[0]/RD,1)+'°,  yaw '+nf(sim.x[1]/RD,1)+'°'],
    tip:atStart?'Drag to set the start, then press Play':mode==='live'&&playing?'Drag to push':''})}
- else {$f('rigHint').textContent='';drawHeli(cv,-34*RD,0,{})}
- soundTick();
- if(dirty&&(now-lastPlot>(mode==="fast"?650:140)||(sim&&sim.done))){plotSim();lastPlot=now;dirty=false}
+ else drawHeli(cv,-34*RD,0,{});
+ if(dirty&&(now-lastPlot>140||(sim&&sim.done))){plotSim();lastPlot=now;dirty=false}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 {const c0=$f('heli0');if(c0){const d0=()=>drawHeli(c0,-20*RD,25*RD,{labels:true});d0();new ResizeObserver(d0).observe(c0);if(document.fonts)document.fonts.ready.then(d0)}}
