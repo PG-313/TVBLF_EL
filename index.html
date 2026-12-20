@@ -191,7 +191,7 @@ table.cons td:last-child{font-weight:400}
 .flegend>.l6:before{border-top-color:#2a8a3a}
 #sim .fplot{height:clamp(110px,16dvh,190px)}
 @media(max-width:900px){.simgrid{grid-template-columns:minmax(0,1fr)}}
-#sim{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px clamp(10px,1.25vw,24px) 15px}.simnote{margin:2px 0 10px}
+#sim{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px clamp(10px,1.25vw,24px) 15px}.simnote{margin:8px 0 10px}.cases button{padding:5px 12px}
 </style>
 <div id="home" class="home" hidden>
 <div class="slide">
@@ -270,7 +270,8 @@ table.cons td:last-child{font-weight:400}
 </section>
 <section id="v-sim" class="view" hidden aria-labelledby="sim-title"><section id="sim">
 <div class="fhead"><h2 id="sim-title">Simulation</h2></div>
-<p class="fsmall simnote">The helicopter model with the experiment’s gains, reference and envelopes; edit any of them in the feasibility check.</p>
+<div class="simbar"><div class="speeds cases" role="group" aria-label="Design"><button type="button" data-case="1" aria-pressed="true">Case 1: experiment’s design</button><button type="button" data-case="2" aria-pressed="false">Case 2: less conservative design</button></div></div>
+<p class="fsmall simnote"><span id="s_casenote">The experiment’s design: reference <i class="m">ϑ</i><sub>d</sub> = −34° + 2° sin(0.5<i class="m">t</i>), <i class="m">ψ</i><sub>d</sub> = 0, with <i class="m">K</i> = 80<i class="m">I</i>, Γ = 30<i class="m">I</i>, <i class="m">α</i> = 0.328 and the experiment’s envelopes.</span> Any value can be edited in the feasibility check.</p>
 <div class="simgrid"><div><canvas id="heli" aria-label="Animated helicopter; the dashed line is the reference"></canvas><div class="simbar"><button type="button" id="s_play">▶ Play</button><button type="button" id="s_restart" title="Back to the start">↺ Restart</button><button type="button" id="s_skip">Skip to end</button><div class="speeds" role="group" aria-label="Simulation speed"><button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="5" aria-pressed="false">5×</button><button type="button" data-sp="20" aria-pressed="false">20×</button></div></div></div>
 <div class="simside"><div id="s_status" class="verdict" role="status" aria-live="polite"></div><div class="fcard"><h3>Disturbance <small>(0.5 s push)</small></h3><label class="frow wide"><span>size</span><input type="range" id="s_mag" min="0" max="1.5" step="0.01" value="0.1"><output id="s_magv">0.10 N⋅m</output></label><div class="pushes"><button type="button" data-push="1,0">Pitch +</button><button type="button" data-push="-1,0">Pitch −</button><button type="button" data-push="0,1">Yaw +</button><button type="button" data-push="0,-1">Yaw −</button></div></div><div class="fcard"><h3>Payload</h3><label class="frow wide"><span>mass change</span><input type="range" id="s_dm" min="-0.4" max="0.6" step="0.005" value="0"><output id="s_dmv">+0.000 kg</output></label><p id="s_theta" hidden></p></div></div></div>
 <div class="flegend simlegend"><span class="l2">Simulated</span><span class="l4">Reference</span><span class="l5">Bound</span><span class="l6">Auxiliary input ∥<i class="m">τ</i><sub><i class="m">a</i></sub>∥</span></div>
@@ -4136,6 +4137,13 @@ three/build/three.module.js:
 const D=Math.PI/180,$f=id=>document.getElementById(id);
 const PAPER={e:[15.9,3.1,.008,2],d:[10.5,3.2,.03,1.6],t:[4,3.4,.2,1],alpha:.328};
 const ADV={q1:-40,q2:0,w1:0,w2:0,Jp:.0384,Jy:.0432,m:1.38,l:.1857,Bp:.8,By:.318,K1:80,K2:80,th:2.7,km1:.0432,km2:.0908,km3:Math.sqrt(2),kv:1/Math.sqrt(2),kg:1,kf1:0,kf2:1,gamma:30,eps2:.0001};
+// Case 1: the experiment's design; Case 2: the less conservative design of the simulation study. ref(t) = [qd1,qd2,vd1,vd2,ad1,ad2] in deg
+const CASES={1:{P:PAPER,A:ADV,qd:1,qdd:.5,ref:t=>[-34+2*Math.sin(.5*t),0,Math.cos(.5*t),0,-.5*Math.sin(.5*t),0],
+ note:'The experiment’s design: reference <i class="m">ϑ</i><sub>d</sub> = −34° + 2° sin(0.5<i class="m">t</i>), <i class="m">ψ</i><sub>d</sub> = 0, with <i class="m">K</i> = 80<i class="m">I</i>, Γ = 30<i class="m">I</i>, <i class="m">α</i> = 0.328 and the experiment’s envelopes.'},
+ 2:{P:{e:[11.6,.9,1,2.1],d:[26.5,2.2,1.9,1.9],t:[9.2,3.6,2.9,2.1],alpha:1.1},A:Object.assign({},ADV,{K1:200,K2:200,gamma:60,q1:-16,q2:4}),qd:6.4,qdd:3,
+ ref:t=>[-10*Math.cos(.5*t),10*(1-Math.cos(.4*t)),5*Math.sin(.5*t),4*Math.sin(.4*t),2.5*Math.cos(.5*t),1.6*Math.cos(.4*t)],
+ note:'A less conservative design (simulation only): reference <i class="m">ϑ</i><sub>d</sub> = −10° cos(0.5<i class="m">t</i>), <i class="m">ψ</i><sub>d</sub> = 10°(1 − cos(0.4<i class="m">t</i>)), with <i class="m">K</i> = 200<i class="m">I</i>, Γ = 60<i class="m">I</i>, <i class="m">α</i> = 1.1 and tighter envelopes; the input saturates at start-up.'}};
+let CS=CASES[1];
 const SUF=['0','inf','k','nu'];
 const nf=(x,d)=>!isFinite(x)?(x>0?'∞':'−∞'):x.toFixed(d).replace('-','−');
 function ppf(p,t){return (p[0]-p[1])/(1+p[2]*Math.pow(t,p[3]))+p[1]}
@@ -4151,12 +4159,12 @@ function evalAt(P,ts){
   o.pe[i]=e;o.ped[i]=d;o.pt[i]=ppf(P.t,t);o.A[i]=de+a*e;o.B[i]=d-a*e;o.pr[i]=Math.min(o.A[i],o.B[i])-P.eps2}
  for(let i=0;i<n;i++){
   const i0=Math.max(0,i-1),i1=Math.min(n-1,i+1);let dpr=(o.pr[i1]-o.pr[i0])/(ts[i1]-ts[i0]);if(!isFinite(dpr))dpr=Infinity;
-  // reference bounds: |dq_d/dt| <= 1 deg/s and |d2q_d/dt2| <= 0.5 deg/s^2
-  const qd=1*D,qdd=.5*D,peR=o.pe[i]*D,prR=o.pr[i]*D,chi=prR+a*peR+qd;
+  // reference bounds of the selected case
+  const qd=CS.qd*D,qdd=CS.qdd*D,peR=o.pe[i]*D,prR=o.pr[i]*D,chi=prR+a*peR+qd;
   const psi2p=P.th*P.km3*a+kk,psi3=P.th*(P.km3*(a*a*peR+qdd)+P.kv*chi*(a*peR+qd)+P.kg+P.kf1+P.kf2*chi);
   o.need[i]=psi2p*prR+Math.abs(dpr*D)*P.th*P.km3+psi3;if(!isFinite(o.need[i]))o.need[i]=Infinity;o.mar[i]=o.pt[i]-o.need[i]}
  return o}
-function limit(P){const a=P.alpha,e=P.e[1],d=P.d[1],pr=Math.min(a*e,d-a*e)-P.eps2,qd=1*D,qdd=.5*D,chi=pr*D+a*e*D+qd;
+function limit(P){const a=P.alpha,e=P.e[1],d=P.d[1],pr=Math.min(a*e,d-a*e)-P.eps2,qd=CS.qd*D,qdd=CS.qdd*D,chi=pr*D+a*e*D+qd;
  const need=(P.th*P.km3*a+Math.abs(P.K1-P.K2))*pr*D+P.th*(P.km3*(a*a*e*D+qdd)+P.kv*chi*(a*e*D+qd)+P.kg+P.kf1+P.kf2*chi);
  return {ratio:d/e,pr,mar:P.t[1]-need}}
 const N=4000,T=400,TS=new Float64Array(N+1);for(let i=0;i<=N;i++)TS[i]=T*(i/N)**2;
@@ -4169,7 +4177,7 @@ const at=x=>isFinite(x)?' at '+nf(x,x<10?2:1)+' s':' (limiting bound)';
 function render(){
  const P=read(),R=analyse(P);
  const valid=['e','d','t'].every(k=>P[k][0]>0&&P[k][1]>0&&P[k][2]>0&&P[k][3]>0)&&P.alpha>0&&P.th>0&&P.km1>0&&P.km2>0&&P.km3>0;
- const g1=P.alpha<R.ratio[0],g2=R.pr[0]>0,g3=g2&&R.mar[0]>0,eta=1-P.th*P.th/P.gamma,pr0=evalAt(P,new Float64Array([0,1e-6])).pr[0],rlim=eta>0?Math.sqrt(eta*P.km1/P.km2)*pr0:NaN,e0=Math.hypot(P.q1+34,P.q2),r0=Math.hypot(P.w1-1+P.alpha*(P.q1+34),P.w2+P.alpha*P.q2),g4=eta>0&&e0<P.e[0]&&r0<rlim,etad=1-4*P.th*P.th/P.gamma,dc=g1&&g2&&g3&&etad>0?Math.min(R.mar[0],Math.min(P.K1,P.K2)*Math.sqrt(etad*P.km1/P.km2)*R.pr[0]*D):NaN;
+ const g1=P.alpha<R.ratio[0],g2=R.pr[0]>0,g3=g2&&R.mar[0]>0,eta=1-P.th*P.th/P.gamma,pr0=evalAt(P,new Float64Array([0,1e-6])).pr[0],rlim=eta>0?Math.sqrt(eta*P.km1/P.km2)*pr0:NaN,R0=CS.ref(0),e0=Math.hypot(P.q1-R0[0],P.q2-R0[1]),r0=Math.hypot(P.w1-R0[2]+P.alpha*(P.q1-R0[0]),P.w2-R0[3]+P.alpha*(P.q2-R0[1])),g4=eta>0&&e0<P.e[0]&&r0<rlim,etad=1-4*P.th*P.th/P.gamma,dc=g1&&g2&&g3&&etad>0?Math.min(R.mar[0],Math.min(P.K1,P.K2)*Math.sqrt(etad*P.km1/P.km2)*R.pr[0]*D):NaN;
  const rows=[
   ['Gain condition &nbsp; <i class="m">α</i> &lt; inf <i class="m">ϕ</i><sub><span class="acc"><i class="m">e</i></span></sub>/<i class="m">ϕ</i><sub><i class="m">e</i></sub>','inf = '+nf(R.ratio[0],3)+at(R.ratio[1]),g1],
   ['Lemma 1 &nbsp; <i class="m">ϕ</i><sub><i class="m">r</i></sub> &gt; 0','min = '+nf(R.pr[0],3)+' °/s'+at(R.pr[1]),g2],
@@ -4229,10 +4237,10 @@ function makeSim(P){
  // x = [pitch, yaw, pitch rate, yaw rate, theta_hat(6)], theta = [Jp, Jy, ml^2, mgl, Bp, By]
  function f(t,x,dx){
   const q1=x[0],q2=x[1],v1=x[2],v2=x[3];
-  const q1d=(-34+2*Math.sin(.5*t))*D,v1d=Math.cos(.5*t)*D,a1d=-.5*Math.sin(.5*t)*D;
-  const e1=q1-q1d,e2=q2,d1=v1-v1d,d2=v2,r1=d1+a*e1,r2=d2+a*e2;
+  const RR=CS.ref(t),q1d=RR[0]*D,v1d=RR[2]*D,a1d=RR[4]*D,q2d=RR[1]*D,v2d=RR[3]*D,a2d=RR[5]*D;
+  const e1=q1-q1d,e2=q2-q2d,d1=v1-v1d,d2=v2-v2d,r1=d1+a*e1,r2=d2+a*e2;
   const pr=phir(t),dpr=dphir(t),pt=ppf(P.t,t),c=Math.cos(q1),s2=Math.sin(2*q1);
-  const mu1=a*d1-a1d-dpr/pr*r1,mu2=a*d2-dpr/pr*r2,n1=r1-v1,n2=r2-v2;
+  const mu1=a*d1-a1d-dpr/pr*r1,mu2=a*d2-a2d-dpr/pr*r2,n1=r1-v1,n2=r2-v2;
   // rows of Y_a = Y_M(q,mu) + Y_V(q,qdot,nu) - Y_F(qdot) - Y_G(q)
   const y10=mu1,y12=mu1+.5*s2*v2*n2,y13=-c,y14=-v1;
   const y21=mu2,y22=c*c*mu2-.5*s2*(v2*n1+v1*n2),y25=-v2;
@@ -4281,16 +4289,17 @@ function resetSim(){blade=0;spinLv=0;dist[0]=dist[1]=0;pulse=null;sim=SOK?makeSi
 function queueSim(P,S,ok,feas,dc){
  let prmin=Infinity;for(const v of S.pr)if(v<prmin)prmin=v;P.prmin=Math.min(prmin,Math.min(P.alpha*P.e[1],P.d[1]-P.alpha*P.e[1])-P.eps2);
  SP=P;SS=S;SOK=ok;SF=feas;dcert=dc;if(mode!=='live'){mode='fast';playing=false}resetSim();buttons()}
-const refQ=new Float64Array(NS+1),refV=new Float64Array(NS+1),zeroA=new Float64Array(NS+1);for(let i=0;i<=NS;i++){refQ[i]=-34+2*Math.sin(.5*i*DT);refV[i]=Math.cos(.5*i*DT)}
+const refQ=new Float64Array(NS+1),refV=new Float64Array(NS+1),refQ2=new Float64Array(NS+1),refV2=new Float64Array(NS+1);
+function buildRef(){for(let i=0;i<=NS;i++){const R=CS.ref(i*DT);refQ[i]=R[0];refQ2[i]=R[1];refV[i]=R[2];refV2[i]=R[3]}}buildRef();
 function plotSim(){
  const blue='#1556b6',red='#c54232',dark='#233548',box=$f('s_status');
  if(!sim){box.className='verdict bad';box.textContent='Not simulated: the gain condition and Lemma 1 must hold first.';return}
  const o=sim.o,S=SS,st=sim.st,n=NS+1;
  const out=(y,b)=>{const s=[];let a0=null;for(let i=0;i<n;i++){const v=y[i]>=b[i];if(v&&a0===null)a0=TD[i];if(!v&&a0!==null){s.push([a0,TD[i]]);a0=null}}if(a0!==null)s.push([a0,100]);return s};
  draw('s_q1',[{y:o.q1,c:blue},{y:refQ,c:red,d:[5,4]}],[],false);
- draw('s_q2',[{y:o.q2,c:blue},{y:zeroA,c:red,d:[5,4]}],[],false);
+ draw('s_q2',[{y:o.q2,c:blue},{y:refQ2,c:red,d:[5,4]}],[],false);
  draw('s_v1',[{y:o.v1,c:blue},{y:refV,c:red,d:[5,4]}],[],false);
- draw('s_v2',[{y:o.v2,c:blue},{y:zeroA,c:red,d:[5,4]}],[],false);
+ draw('s_v2',[{y:o.v2,c:blue},{y:refV2,c:red,d:[5,4]}],[],false);
  draw('s_e',[{y:o.e,c:blue},{y:S.pe,c:dark,d:[5,4]}],out(o.e,S.pe),true);
  draw('s_ed',[{y:o.ed,c:blue},{y:S.ped,c:dark,d:[5,4]}],out(o.ed,S.ped),true);
  draw('s_r',[{y:o.r,c:blue},{y:S.pr,c:dark,d:[5,4]}],out(o.r,S.pr),true);
@@ -4405,9 +4414,9 @@ function frame(now){
   else if(playing){sim.advanceTime(dtw*speed);if(pulse!==null&&sim.t>=pulse){pulse=null;if(!drag)dist[0]=dist[1]=0}spinLv+=(1-spinLv)*Math.min(1,dtw/.9);blade+=dtw*(5+75*spinLv);dirty=true;if(sim.done){playing=false;buttons()}}}
  const cv=$f('heli');
  if(sim){const t=sim.t,atStart=mode==='live'&&!playing&&sim.i<=1;
-  drawHeli(cv,sim.x[0],sim.x[1],{ref:[(-34+2*Math.sin(.5*t))*RD,0],dist,hud:['t = '+nf(t,1)+' s','pitch '+nf(sim.x[0]/RD,1)+'°,  yaw '+nf(sim.x[1]/RD,1)+'°'],
+  drawHeli(cv,sim.x[0],sim.x[1],{ref:(R=>[R[0]*RD,R[1]*RD])(CS.ref(t)),dist,hud:['t = '+nf(t,1)+' s','pitch '+nf(sim.x[0]/RD,1)+'°,  yaw '+nf(sim.x[1]/RD,1)+'°'],
    tip:atStart?'Drag to set the start, then press Play':mode==='live'&&playing?'Drag to push':''})}
- else drawHeli(cv,-34*RD,0,{});
+ else drawHeli(cv,CS.ref(0)[0]*RD,CS.ref(0)[1]*RD,{});
  if(dirty&&(now-lastPlot>140||(sim&&sim.done))){plotSim();lastPlot=now;dirty=false}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
@@ -4419,12 +4428,15 @@ function setAll(P){for(const k of 'edt')SUF.forEach((s,i)=>{$f('n_'+k+s).value=P
 for(const inp of document.querySelectorAll('#feas input[type=range]')){const num=$f(inp.id.replace('r_','n_'));
  inp.addEventListener('input',()=>{num.value=inp.value;clr();render()});num.addEventListener('input',()=>{if(num.value!=='')inp.value=num.value;clr();render()})}
 for(const k in ADV)$f('n_'+k).addEventListener('input',()=>{clr();render()});
-$f('f_reset').onclick=()=>{setAll(PAPER);for(const k in ADV)$f('n_'+k).value=ADV[k];$f('f_bestmsg').textContent='';render()};
+$f('f_reset').onclick=()=>{setAll(CS.P);for(const k in ADV)$f('n_'+k).value=CS.A[k];$f('f_bestmsg').textContent='';render()};
 $f('f_best').onclick=()=>{const P=read(),coarse=new Float64Array(801);for(let i=0;i<=800;i++)coarse[i]=T*(i/800)**2;
  const ub=analyse(P,coarse).ratio[0];let best=null;
  for(let j=1;j<300;j++){P.alpha=ub*j/300;const R=analyse(P,coarse);const sc=R.pr[0];if(best===null||sc>best[1])best=[P.alpha,sc]}
  const msg=$f('f_bestmsg');if(!best||!(best[1]>0)){msg.textContent='No α below inf ϕė/ϕe makes ϕr positive.';render();return}
  const a=Math.round(best[0]*1000)/1000;$f('n_alpha').value=a;$f('r_alpha').value=a;msg.textContent='α = '+a.toFixed(3)+' maximises the smallest ϕr.';render()};
+function setCase(n){CS=CASES[n];for(const b of document.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed',String(+b.dataset.case===n));
+ $f('s_casenote').innerHTML=CS.note;buildRef();setAll(CS.P);for(const k in ADV)$f('n_'+k).value=CS.A[k];clr();render()}
+for(const b of document.querySelectorAll('[data-case]'))b.onclick=()=>setCase(+b.dataset.case);
 setAll(PAPER);for(const k in ADV)$f('n_'+k).value=ADV[k];render();
 if(document.fonts)document.fonts.ready.then(()=>{for(const id in last)paint(id)});
 for(const el of document.querySelectorAll('.fcharts'))new ResizeObserver(()=>{for(const id in last)paint(id)}).observe(el);
