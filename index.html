@@ -270,7 +270,7 @@ table.cons td:last-child{font-weight:400}
 </section>
 <section id="v-sim" class="view" hidden aria-labelledby="sim-title"><section id="sim">
 <div class="fhead"><h2 id="sim-title">Simulation</h2></div>
-<div class="simbar"><div class="speeds cases" role="group" aria-label="Design"><button type="button" data-case="1" aria-pressed="true">Case 1: experiment’s design</button><button type="button" data-case="2" aria-pressed="false">Case 2: less conservative design</button></div></div>
+<div class="simbar"><div class="speeds cases" role="group" aria-label="Design"><button type="button" data-case="1" aria-pressed="true">Case 1: experiment’s design</button><button type="button" data-case="2" aria-pressed="false">Case 2: paper’s simulation design</button></div></div>
 <p class="fsmall simnote"><span id="s_casenote">The experiment’s design: reference <i class="m">ϑ</i><sub>d</sub> = −34° + 2° sin(0.5<i class="m">t</i>), <i class="m">ψ</i><sub>d</sub> = 0, with <i class="m">K</i> = 80<i class="m">I</i>, Γ = 30<i class="m">I</i>, <i class="m">α</i> = 0.328 and the experiment’s envelopes.</span> Any value can be edited in the feasibility check.</p>
 <div class="simgrid"><div><canvas id="heli" aria-label="Animated helicopter; the dashed line is the reference"></canvas><div class="simbar"><button type="button" id="s_play">▶ Play</button><button type="button" id="s_restart" title="Back to the start">↺ Restart</button><button type="button" id="s_skip">Skip to end</button><div class="speeds" role="group" aria-label="Simulation speed"><button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="5" aria-pressed="false">5×</button><button type="button" data-sp="20" aria-pressed="false">20×</button></div></div></div>
 <div class="simside"><div id="s_status" class="verdict" role="status" aria-live="polite"></div><div class="fcard"><h3>Disturbance <small>(0.5 s push)</small></h3><label class="frow wide"><span>size</span><input type="range" id="s_mag" min="0" max="1.5" step="0.01" value="0.1"><output id="s_magv">0.10 N⋅m</output></label><div class="pushes"><button type="button" data-push="1,0">Pitch +</button><button type="button" data-push="-1,0">Pitch −</button><button type="button" data-push="0,1">Yaw +</button><button type="button" data-push="0,-1">Yaw −</button></div></div><div class="fcard"><h3>Payload</h3><label class="frow wide"><span>mass change</span><input type="range" id="s_dm" min="-0.4" max="0.6" step="0.005" value="0"><output id="s_dmv">+0.000 kg</output></label><p id="s_theta" hidden></p></div></div></div>
@@ -4137,12 +4137,12 @@ three/build/three.module.js:
 const D=Math.PI/180,$f=id=>document.getElementById(id);
 const PAPER={e:[15.9,3.1,.008,2],d:[10.5,3.2,.03,1.6],t:[4,3.4,.2,1],alpha:.328};
 const ADV={q1:-40,q2:0,w1:0,w2:0,Jp:.0384,Jy:.0432,m:1.38,l:.1857,Bp:.8,By:.318,K1:80,K2:80,th:2.7,km1:.0432,km2:.0908,km3:Math.sqrt(2),kv:1/Math.sqrt(2),kg:1,kf1:0,kf2:1,gamma:30,eps2:.0001};
-// Case 1: the experiment's design; Case 2: the less conservative design of the simulation study. ref(t) = [qd1,qd2,vd1,vd2,ad1,ad2] in deg
+// Case 1: the experiment's design; Case 2: the design of the paper's simulation result. ref(t) = [qd1,qd2,vd1,vd2,ad1,ad2] in deg
 const CASES={1:{P:PAPER,A:ADV,qd:1,qdd:.5,ref:t=>[-34+2*Math.sin(.5*t),0,Math.cos(.5*t),0,-.5*Math.sin(.5*t),0],
  note:'The experiment’s design: reference <i class="m">ϑ</i><sub>d</sub> = −34° + 2° sin(0.5<i class="m">t</i>), <i class="m">ψ</i><sub>d</sub> = 0, with <i class="m">K</i> = 80<i class="m">I</i>, Γ = 30<i class="m">I</i>, <i class="m">α</i> = 0.328 and the experiment’s envelopes.'},
  2:{P:{e:[11.6,.9,1,2.1],d:[26.5,2.2,1.9,1.9],t:[9.2,3.6,2.9,2.1],alpha:1.1},A:Object.assign({},ADV,{K1:200,K2:200,gamma:60,q1:-16,q2:4}),qd:6.4,qdd:3,
  ref:t=>[-10*Math.cos(.5*t),10*(1-Math.cos(.4*t)),5*Math.sin(.5*t),4*Math.sin(.4*t),2.5*Math.cos(.5*t),1.6*Math.cos(.4*t)],
- note:'A less conservative design (simulation only): reference <i class="m">ϑ</i><sub>d</sub> = −10° cos(0.5<i class="m">t</i>), <i class="m">ψ</i><sub>d</sub> = 10°(1 − cos(0.4<i class="m">t</i>)), with <i class="m">K</i> = 200<i class="m">I</i>, Γ = 60<i class="m">I</i>, <i class="m">α</i> = 1.1 and tighter envelopes; the input saturates at start-up.'}};
+ note:'The design of the paper’s simulation result: reference <i class="m">ϑ</i><sub>d</sub> = −10° cos(0.5<i class="m">t</i>), <i class="m">ψ</i><sub>d</sub> = 10°(1 − cos(0.4<i class="m">t</i>)), with <i class="m">K</i> = 200<i class="m">I</i>, Γ = 60<i class="m">I</i>, <i class="m">α</i> = 1.1 and its envelopes; the input saturates at start-up.'}};
 let CS=CASES[1];
 const SUF=['0','inf','k','nu'];
 const nf=(x,d)=>!isFinite(x)?(x>0?'∞':'−∞'):x.toFixed(d).replace('-','−');
