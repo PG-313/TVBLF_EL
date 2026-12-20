@@ -4152,12 +4152,12 @@ function evalAt(P,ts){
  for(let i=0;i<n;i++){
   const i0=Math.max(0,i-1),i1=Math.min(n-1,i+1);let dpr=(o.pr[i1]-o.pr[i0])/(ts[i1]-ts[i0]);if(!isFinite(dpr))dpr=Infinity;
   // reference bounds: |dq_d/dt| <= 1 deg/s and |d2q_d/dt2| <= 0.5 deg/s^2
-  const pqd=(o.ped[i]+1)*D,qdd=.5*D,pedR=o.ped[i]*D,prR=o.pr[i]*D;
-  const psi2p=P.th*P.kv*pqd+kk,psi3=P.th*(P.km3*(a*pedR+qdd)+P.kv*pqd*pqd+P.kg+P.kf1+P.kf2*pqd);
+  const qd=1*D,qdd=.5*D,peR=o.pe[i]*D,prR=o.pr[i]*D,chi=prR+a*peR+qd;
+  const psi2p=P.th*P.km3*a+kk,psi3=P.th*(P.km3*(a*a*peR+qdd)+P.kv*chi*(a*peR+qd)+P.kg+P.kf1+P.kf2*chi);
   o.need[i]=psi2p*prR+Math.abs(dpr*D)*P.th*P.km3+psi3;if(!isFinite(o.need[i]))o.need[i]=Infinity;o.mar[i]=o.pt[i]-o.need[i]}
  return o}
-function limit(P){const a=P.alpha,e=P.e[1],d=P.d[1],pr=Math.min(a*e,d-a*e)-P.eps2,pqd=(d+1)*D,qdd=.5*D;
- const need=(P.th*P.kv*pqd+Math.abs(P.K1-P.K2))*pr*D+P.th*(P.km3*(a*d*D+qdd)+P.kv*pqd*pqd+P.kg+P.kf1+P.kf2*pqd);
+function limit(P){const a=P.alpha,e=P.e[1],d=P.d[1],pr=Math.min(a*e,d-a*e)-P.eps2,qd=1*D,qdd=.5*D,chi=pr*D+a*e*D+qd;
+ const need=(P.th*P.km3*a+Math.abs(P.K1-P.K2))*pr*D+P.th*(P.km3*(a*a*e*D+qdd)+P.kv*chi*(a*e*D+qd)+P.kg+P.kf1+P.kf2*chi);
  return {ratio:d/e,pr,mar:P.t[1]-need}}
 const N=4000,T=400,TS=new Float64Array(N+1);for(let i=0;i<=N;i++)TS[i]=T*(i/N)**2;
 const TD=Float64Array.from({length:10001},(_,i)=>i/100);
